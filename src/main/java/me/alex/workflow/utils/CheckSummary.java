@@ -27,16 +27,19 @@ public final class CheckSummary {
 	}
 
 	public static void addSummary() {
-		if (GitHubContext.STEP_SUMMARY == null) return;
 		if (FILE_ISSUES.isEmpty()) return;
-		LOGGER.info("Writing check summary...");
+		if (GitHubContext.STEP_SUMMARY == null) {
+			LOGGER.warn("Had file issues but no Check Summary file path!");
+			return;
+		}
+		LOGGER.info("Writing Check Summary...");
 
 		File file = new File(GitHubContext.STEP_SUMMARY);
 		try {
 			//noinspection ResultOfMethodCallIgnored
 			file.createNewFile();
 		} catch (IOException ex) {
-			LOGGER.error("Failed to create summary file", ex);
+			LOGGER.error("Failed to create Check Summary file", ex);
 		}
 
 		try (OutputStream stream = new FileOutputStream(file)) {
@@ -44,10 +47,10 @@ public final class CheckSummary {
 			writeIssues(writer);
 			writer.flush();
 		} catch (IOException ex) {
-			LOGGER.error("Failed to write check summary!", ex);
+			LOGGER.error("Failed to write Check Summary!", ex);
 		}
 
-		LOGGER.info("Done writing check summary!");
+		LOGGER.info("Done writing Check Summary!");
 	}
 
 	public static void writeIssues(PrintWriter writer) {
