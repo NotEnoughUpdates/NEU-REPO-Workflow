@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
 import static me.alex.workflow.Main.LOGGER;
 import static me.alex.workflow.Main.REPO_BASE_PATH;
 
-public class CheckCollections {
+public final class CheckCollections {
 	public static Pattern RECIPE_UNLOCK_PATTERN = Pattern.compile("(?:Forge)? Recipe$");
 
 	static boolean ensureHasRecipe(Data data) {

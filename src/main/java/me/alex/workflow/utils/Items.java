@@ -20,7 +20,7 @@ import java.util.stream.Stream;
 import static me.alex.workflow.Main.LOGGER;
 import static me.alex.workflow.Main.REPO_BASE_PATH;
 
-public class Items {
+public final class Items {
 	public static final Object2ObjectMap<String, @Nullable Path> SNBT = Object2ObjectMaps.synchronize(new Object2ObjectOpenHashMap<>());
 	public static final ObjectSet<String> ITEMS = ObjectSets.synchronize(new ObjectOpenHashSet<>());
 
