@@ -1,5 +1,6 @@
 package me.alex.workflow.scripts;
 
+import de.hysky.skyblocker.utils.RomanNumerals;
 import me.alex.workflow.checks.item.ParseItems;
 import me.alex.workflow.utils.CheckSummary;
 import me.alex.workflow.utils.FileUtils;
@@ -20,8 +21,28 @@ import static me.alex.workflow.Main.REPO_BASE_PATH;
 public class CheckCollections {
 	public static Pattern RECIPE_UNLOCK_PATTERN = Pattern.compile("(?:Forge)? Recipe$");
 
-	static void ensureHasRecipe(String itemName, String collectionName, int tierNum, String unlock) {
-		if (itemName.contains("Potion")) return;
+	static boolean ensureHasRecipe(Data data) {
+		return (data.item.recipes().isPresent() || data.item.recipe().isPresent());
+	}
+
+	static void ensureHasCraftText(Data data, String collectionName, int tierNum) {
+		String tierNumeral = RomanNumerals.decimalToRoman(tierNum);
+		if (data.item.craftText().isEmpty() || data.item.craftText().get().isEmpty()) {
+			CheckSummary.addFileIssue(data.path.toFile(), "Check Collections", "Item has no craft text!",
+				"Expected Craft Text: `Requires: %s %s`".formatted(collectionName, tierNumeral));
+			return;
+		}
+		String craftText = data.item.craftText().get();
+		if (craftText.equals("Requires: %s %s".formatted(collectionName, tierNum))) return;
+		if (craftText.equals("Requires: %s %s".formatted(collectionName, tierNumeral))) return;
+		CheckSummary.addFileIssue(data.path.toFile(), "Check Collections", "Item craft text may be wrong",
+			"Craft Text: %s".formatted(craftText),
+			"Collection: %s %s".formatted(collectionName, tierNum),
+			"Expected Craft Text: `Requires: %s %s`".formatted(collectionName, tierNumeral));
+	}
+
+	static void checkItem(String itemName, String collectionName, int tierNum, String unlock) {
+		boolean hasRecipe = false;
 
 		List<String> possibleItems = Items.NAME_TO_ITEMS.get(itemName);
 		if (possibleItems == null || possibleItems.isEmpty()) return;
@@ -37,11 +58,18 @@ public class CheckCollections {
 				LOGGER.error("Failed to parse item {}", internalName);
 				return;
 			}
-			if (item.recipes().isPresent() || item.recipe().isPresent()) return;
+
+			Data data = new Data(item, itemPath);
+
+			hasRecipe |= ensureHasRecipe(data);
+			ensureHasCraftText(data, collectionName, tierNum);
 		}
-		CheckSummary.addFileIssue(itemPath.toFile(), "Check Collections", "Item has no recipes!",
-			"Collection: %s %s".formatted(collectionName, tierNum), "Unlock: %s".formatted(unlock),
-			"Possible Items: %s".formatted(possibleItems.size()));
+
+		if (!hasRecipe) {
+			CheckSummary.addFileIssue(itemPath.toFile(), "Check Collections", "Item has no recipes!",
+				"Collection: %s %s".formatted(collectionName, tierNum), "Unlock: %s".formatted(unlock),
+				"Possible Items: %s".formatted(possibleItems.size()));
+		}
 	}
 
 	static void checkCollection(Collection collection) {
@@ -50,7 +78,8 @@ public class CheckCollections {
 				Matcher matcher = RECIPE_UNLOCK_PATTERN.matcher(unlock);
 				if (matcher.find()) {
 					String itemName = matcher.replaceAll("");
-					ensureHasRecipe(itemName, collection.name(), tier.tier(), unlock);
+					if (itemName.contains("Potion")) return;
+					checkItem(itemName, collection.name(), tier.tier(), unlock);
 				}
 			}
 		}
@@ -74,5 +103,8 @@ public class CheckCollections {
 		checkCollections(collectionsResponse);
 		LOGGER.info("Done checking...");
 		CheckSummary.addSummary();
+	}
+
+	record Data(ParseItems.Item item, Path path) {
 	}
 }

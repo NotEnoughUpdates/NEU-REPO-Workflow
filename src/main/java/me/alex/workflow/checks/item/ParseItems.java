@@ -63,7 +63,8 @@ public class ParseItems implements ParentCheck<ParseItems.Item> {
 	}
 
 	public record Item(String itemId, String internalName, String displayName, int damage, CompoundTag nbtTag,
-	                   List<String> lore, Optional<Dynamic<?>> recipe, Optional<List<Dynamic<?>>> recipes) {
+	                   List<String> lore, Optional<Dynamic<?>> recipe, Optional<List<Dynamic<?>>> recipes,
+					   Optional<String> craftText) {
 		public static final Codec<Item> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Codec.STRING.fieldOf("itemid").forGetter(Item::itemId),
 			Codec.STRING.fieldOf("internalname").forGetter(Item::internalName),
@@ -72,7 +73,8 @@ public class ParseItems implements ParentCheck<ParseItems.Item> {
 			NbtHelper.LEGACY_SNBT_CODEC.fieldOf("nbttag").forGetter(Item::nbtTag),
 			Codec.STRING.listOf().fieldOf("lore").forGetter(Item::lore),
 			Codec.PASSTHROUGH.optionalFieldOf("recipe").forGetter(Item::recipe),
-			Codec.PASSTHROUGH.listOf().optionalFieldOf("recipes").forGetter(Item::recipes)
+			Codec.PASSTHROUGH.listOf().optionalFieldOf("recipes").forGetter(Item::recipes),
+			Codec.STRING.optionalFieldOf("crafttext").forGetter(Item::craftText)
 		).apply(instance, Item::new));
 	}
 }
