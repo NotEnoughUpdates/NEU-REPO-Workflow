@@ -3,6 +3,7 @@ package me.alex.workflow.utils.recipe;
 import com.mojang.serialization.Codec;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 public interface Recipe {
 	String getType();
@@ -20,4 +21,8 @@ public interface Recipe {
 		case "trade" -> TradeRecipe.CODEC;
 		default -> throw new IllegalStateException("Unknown recipe type: " + type);
 	});
+
+	default boolean check(Consumer<String> errorCallback) {
+		return true;
+	}
 }

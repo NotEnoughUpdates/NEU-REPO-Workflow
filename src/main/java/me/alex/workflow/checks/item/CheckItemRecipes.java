@@ -19,12 +19,29 @@ public class CheckItemRecipes implements ChildCheck<ParseItems.Item> {
 		return name;
 	}
 
-	public boolean checkItemExists(File file, String recipeItem) {
-		String itemId = recipeItem.split(":")[0];
+	public boolean checkIngredient(File file, String recipeItem) {
+		if (recipeItem.isEmpty()) return true;
+		String[] parts = recipeItem.split(":", 2);
+		if (!checkItemExists(file, parts[0])) return false;
+		if (parts.length != 2) return true;
+		return checkItemQuantity(file, parts[1]);
+	}
+
+	public boolean checkItemExists(File file, String itemId) {
 		if (itemId.equals("SKYBLOCK_COIN")) return true;
 		boolean bl = Items.ITEMS.contains(itemId);
-		if (!bl) logFileIssue(file, "Item %s in recipe does not exist!".formatted(itemId));
+		if (!bl) logFileIssue(file, "Item `%s` in recipe does not exist!".formatted(itemId));
 		return bl;
+	}
+
+	public boolean checkItemQuantity(File file, String quantity) {
+		try {
+			Float.parseFloat(quantity);
+			return true;
+		} catch (NumberFormatException e) {
+			logFileIssue(file, "Quantity `%s` in recipe is not an integer or float!".formatted(quantity));
+			return false;
+		}
 	}
 
 	@Override
@@ -37,7 +54,7 @@ public class CheckItemRecipes implements ChildCheck<ParseItems.Item> {
 				return false;
 			}
 			var inputError = recipe.getOrThrow().getInputs().stream().filter(s -> !s.isEmpty())
-				.map(s -> checkItemExists(checkData.file(), s)).filter(bl -> !bl).findFirst();
+				.map(s -> checkIngredient(checkData.file(), s)).filter(bl -> !bl).findFirst();
 			if (inputError.isPresent()) return false;
 		}
 
@@ -58,12 +75,14 @@ public class CheckItemRecipes implements ChildCheck<ParseItems.Item> {
 				}
 
 				var inputError = recipe.getInputs().stream().filter(s -> !s.isEmpty())
-					.map(s -> checkItemExists(checkData.file(), s)).filter(bl -> !bl).findFirst();
+					.map(s -> checkIngredient(checkData.file(), s)).filter(bl -> !bl).findFirst();
 				if (inputError.isPresent()) return false;
 
-				var outputError = recipe.getOutputs().stream().map(s -> checkItemExists(checkData.file(), s))
+				var outputError = recipe.getOutputs().stream().map(s -> checkIngredient(checkData.file(), s))
 					.filter(bl -> !bl).findFirst();
 				if (outputError.isPresent()) return false;
+
+				if (!recipe.check(str -> logFileIssue(checkData.file(), "Recipe Issue", str))) return false;
 			}
 		}
 
