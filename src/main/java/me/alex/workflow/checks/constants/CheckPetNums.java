@@ -1,6 +1,9 @@
 package me.alex.workflow.checks.constants;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.hysky.skyblocker.utils.CodecUtils;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
@@ -51,6 +54,38 @@ public class CheckPetNums implements AbstractCheck {
 		return AbstractCheck.super.checkFiles(files);
 	}
 
+	public boolean checkPetInfo(File file, ParseItems.Item item, String expectedRarity) {
+		String petInfoStr = item.nbtTag().getCompoundOrEmpty("ExtraAttributes").getStringOr("petInfo", "");
+		PetInfo petInfo;
+		try {
+			JsonElement jsonElement = JsonParser.parseString(petInfoStr);
+			petInfo = PetInfo.CODEC.parse(JsonOps.INSTANCE, jsonElement).getOrThrow();
+		} catch (Exception ex) {
+			logFileIssue(file, "Invalid Pet Info", ex.getMessage());
+			return false;
+		}
+
+		boolean hasIssues = false;
+		if (!petInfo.tier.equals(expectedRarity)) {
+			logFileIssue(file, "Pet rarity does not match expected rarity!",
+				"Expected Rarity: %s".formatted(expectedRarity),
+				"Pet Rarity from NBT: %s".formatted(petInfo.tier)
+			);
+			hasIssues = true;
+		}
+
+		String petName = file.getName().split(";")[0];
+		if (!petInfo.type.equals(petName)) {
+			logFileIssue(file, "Pet name does not match file name!",
+				"File Pet Name: %s".formatted(petName),
+				"Pet Name from NBT: %s".formatted(petInfo.type)
+			);
+			hasIssues = true;
+		}
+
+		return !hasIssues;
+	}
+
 	@Override
 	public boolean checkFile(File file) {
 		if (file.toPath().equals(PET_NUMS_PATH)) return validatePetNums();
@@ -69,6 +104,9 @@ public class CheckPetNums implements AbstractCheck {
 
 		int rarityIndex = Integer.parseInt(parts[1]);
 		String rarity = Constants.RARITY.get(rarityIndex);
+
+		if (!checkPetInfo(file, item, rarity)) return false;
+
 		RarityNums nums = petNums.get(petName).get(rarity);
 		if (nums == null) {
 			logFileIssue(file, "No pet nums found for rarity %s".formatted(rarity));
@@ -151,5 +189,12 @@ public class CheckPetNums implements AbstractCheck {
 			Codec.DOUBLE.listOf().fieldOf("otherNums").forGetter(LevelNums::otherNums),
 			CodecUtils.object2ObjectMapCodec(Codec.STRING, Codec.DOUBLE).fieldOf("statNums").forGetter(LevelNums::statNums)
 		).apply(instance, LevelNums::new));
+	}
+
+	record PetInfo(String type, String tier) {
+		public static final Codec<PetInfo> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+			Codec.STRING.fieldOf("type").forGetter(PetInfo::type),
+			Codec.STRING.fieldOf("tier").forGetter(PetInfo::tier)
+		).apply(instance, PetInfo::new));
 	}
 }
