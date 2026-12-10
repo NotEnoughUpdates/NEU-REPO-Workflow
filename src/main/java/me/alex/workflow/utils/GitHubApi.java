@@ -8,13 +8,10 @@ import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.net.URI;
-import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.Executors;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -22,10 +19,6 @@ import static me.alex.workflow.Main.LOGGER;
 
 public final class GitHubApi {
 	private static final String PR_FILE_URL = "https://api.github.com/repos/%s/%s/pulls/%s/files?per_page=100";
-	private static final HttpClient HTTP_CLIENT = HttpClient.newBuilder()
-		.connectTimeout(Duration.ofSeconds(10))
-		.executor(Executors.newVirtualThreadPerTaskExecutor())
-		.build();
 	private static final @Nullable String GITHUB_TOKEN = System.getenv("GITHUB_TOKEN");
 
 	private static final String GITHUB_API_VERSION = "2026-03-10";
@@ -69,8 +62,7 @@ public final class GitHubApi {
 	//endregion
 
 	private static HttpRequest.Builder getRequestBuilder() {
-		HttpRequest.Builder builder = HttpRequest.newBuilder();
-		builder.version(HttpClient.Version.HTTP_2);
+		HttpRequest.Builder builder = HttpUtils.getRequestBuilder();
 		//noinspection UastIncorrectHttpHeaderInspection
 		builder.header("X-GitHub-Api-Version", GITHUB_API_VERSION);
 		if (GITHUB_TOKEN != null) {
@@ -88,7 +80,7 @@ public final class GitHubApi {
 
 		HttpResponse<String> response;
 		try {
-			response = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
+			response = HttpUtils.HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
 		} catch (IOException | InterruptedException ex) {
 			LOGGER.error("Failed to send HTTP request!", ex);
 			return null;
