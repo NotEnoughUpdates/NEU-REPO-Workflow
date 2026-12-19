@@ -31,6 +31,7 @@ dependencies {
 	implementation(libs.bundles.mc.libs)
 	implementation(libs.jspecify)
 	implementation(libs.skyblocker)
+	implementation(libs.commons.text)
 
 	testImplementation(platform("org.junit:junit-bom:6.0.0"))
 	testImplementation("org.junit.jupiter:junit-jupiter")

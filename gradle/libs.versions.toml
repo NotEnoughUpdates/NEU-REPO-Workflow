@@ -13,6 +13,7 @@ oshi = "6.9.0"
 
 jspecify = "1.0.0"
 skyblocker = "v6.11.0+26.2"
+commons-text = "1.15.0"
 
 [libraries]
 minecraft = { module = "com.mojang:client", version.ref = "minecraft" }
@@ -31,6 +32,7 @@ mc-oshi = { module = "com.github.oshi:oshi-core", version.ref = "oshi" }
 
 jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
 skyblocker = { module = "maven.modrinth:skyblocker-liap", version.ref = "skyblocker" }
+commons-text = { module = "org.apache.commons:commons-text", version.ref = "commons-text" }
 
 [bundles]
 mc-libs = ["mc-authlib", "mc-brigadier", "mc-commons-lang", "mc-dfu", "mc-fastutil", "mc-gson", "mc-joml", "mc-logging",
