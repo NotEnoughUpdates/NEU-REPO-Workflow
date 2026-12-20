@@ -50,7 +50,7 @@ public class CheckItemRecipes implements ChildCheck<ParseItems.Item> {
 		if (data.recipe().isPresent()) {
 			DataResult<LegacyRecipe> recipe = LegacyRecipe.CODEC.parse(data.recipe().get());
 			if (recipe.error().isPresent()) {
-				logFileIssue(checkData.file(), "Failed to parse legacy recipe: %s".formatted(recipe.error().get()));
+				logFileIssue(checkData.file(), "Failed to parse legacy recipe", recipe.error().get().message());
 				return false;
 			}
 			var inputError = recipe.getOrThrow().getInputs().stream().filter(s -> !s.isEmpty())
@@ -64,13 +64,13 @@ public class CheckItemRecipes implements ChildCheck<ParseItems.Item> {
 			for (var recipeDynamic : recipes) {
 				DataResult<? extends Recipe> result = Recipe.RECIPE_DISPATCH.parse(recipeDynamic);
 				if (result.error().isPresent()) {
-					logFileIssue(checkData.file(), "Failed to parse recipe: %s".formatted(result.error().get()));
+					logFileIssue(checkData.file(), "Failed to parse recipe", result.error().get().message());
 					return false;
 				}
 				Recipe recipe = result.getOrThrow();
 				var inserted = knownRecipes.add(recipe.hashCode());
 				if (!inserted) {
-					logFileIssue(checkData.file(), "Contains duplicate recipe: %s".formatted(recipe.toString()));
+					logFileIssue(checkData.file(), "Duplicate recipe", recipe.toString());
 					return false;
 				}
 
