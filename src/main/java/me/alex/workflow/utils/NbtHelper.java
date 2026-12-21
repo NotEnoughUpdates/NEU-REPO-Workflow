@@ -7,12 +7,13 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 
 public final class NbtHelper {
-	public static final Codec<CompoundTag> LEGACY_SNBT_CODEC = Codec.STRING.flatXmap(
+	public static final Codec<CompoundTag> LEGACY_SNBT_CODEC = Codec.STRING.comapFlatMap(
 		str -> {
 			try {
 				return DataResult.success(LegacyStringNbtReader.parse(str));
 			} catch (Exception ex) {
 				return DataResult.error(() -> "Invalid SNBT - " + ex.getMessage());
 			}
-		}, tag -> DataResult.success(NbtUtils.structureToSnbt(tag)));
+		},
+		NbtUtils::structureToSnbt);
 }

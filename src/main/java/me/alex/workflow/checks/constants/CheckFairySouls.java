@@ -78,7 +78,7 @@ public class CheckFairySouls implements AbstractCheck {
 		return !hasIssues;
 	}
 
-	Codec<Vector3i> COORDINATE_CODEC = Codec.STRING.flatXmap(
+	Codec<Vector3i> COORDINATE_CODEC = Codec.STRING.comapFlatMap(
 		input -> {
 			String[] parts = input.split(",");
 			if (parts.length != 3) return DataResult.error(() -> "Invalid coordinate format: " + input);
@@ -92,6 +92,6 @@ public class CheckFairySouls implements AbstractCheck {
 			}
 			return DataResult.success(new Vector3i(x, y, z));
 		},
-		coords -> DataResult.success("%s,%s,%s".formatted(coords.x, coords.y, coords.z))
+		coords -> "%s,%s,%s".formatted(coords.x, coords.y, coords.z)
 	);
 }
