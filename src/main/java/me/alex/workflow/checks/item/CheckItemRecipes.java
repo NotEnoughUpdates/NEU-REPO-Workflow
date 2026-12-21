@@ -54,7 +54,7 @@ public class CheckItemRecipes implements ChildCheck<ParseItems.Item> {
 				return false;
 			}
 			var inputError = recipe.getOrThrow().getInputs().stream().filter(s -> !s.isEmpty())
-				.map(s -> checkIngredient(checkData.file(), s)).filter(bl -> !bl).findFirst();
+				.map(s -> checkIngredient(checkData.file(), s)).filter(bl -> !bl).findAny();
 			if (inputError.isPresent()) return false;
 		}
 
@@ -75,11 +75,11 @@ public class CheckItemRecipes implements ChildCheck<ParseItems.Item> {
 				}
 
 				var inputError = recipe.getInputs().stream().filter(s -> !s.isEmpty())
-					.map(s -> checkIngredient(checkData.file(), s)).filter(bl -> !bl).findFirst();
+					.map(s -> checkIngredient(checkData.file(), s)).filter(bl -> !bl).findAny();
 				if (inputError.isPresent()) return false;
 
 				var outputError = recipe.getOutputs().stream().map(s -> checkIngredient(checkData.file(), s))
-					.filter(bl -> !bl).findFirst();
+					.filter(bl -> !bl).findAny();
 				if (outputError.isPresent()) return false;
 
 				if (!recipe.check(str -> logFileIssue(checkData.file(), "Recipe Issue", str))) return false;

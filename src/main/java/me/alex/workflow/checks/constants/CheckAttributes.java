@@ -73,7 +73,7 @@ public class CheckAttributes implements AbstractCheck {
 		if (file.toPath().equals(ATTRIBUTES_PATH)) return constantStatus;
 		if (fileData == null) return true;
 		Optional<Attribute> attributeOptional = fileData.attributes.stream().filter(a ->
-			a.internalName.equals(file.getName().replace(".json", ""))).findFirst();
+			a.internalName.equals(file.getName().replace(".json", ""))).findAny();
 
 		if (attributeOptional.isEmpty()) {
 			logFileIssue(file, "Missing attribute constant data!");
