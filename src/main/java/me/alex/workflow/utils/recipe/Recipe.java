@@ -16,6 +16,7 @@ public interface Recipe {
 	Codec<? extends Recipe> RECIPE_DISPATCH = Codec.STRING.partialDispatch("type",
 		recipe -> DataResult.success(recipe.getType()),
 		type -> switch (type) {
+			case "anvil" -> DataResult.success(AnvilRecipe.CODEC);
 			case "crafting" -> DataResult.success(CraftingRecipe.CODEC);
 			case "drops" -> DataResult.success(MobDropRecipe.CODEC);
 			case "forge" -> DataResult.success(ForgeRecipe.CODEC);
