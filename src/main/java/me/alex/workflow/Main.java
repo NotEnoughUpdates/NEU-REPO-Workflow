@@ -8,6 +8,7 @@ import me.alex.workflow.checks.RedundantSNBT;
 import me.alex.workflow.checks.constants.CheckAbiphone;
 import me.alex.workflow.checks.constants.CheckAttributes;
 import me.alex.workflow.checks.constants.CheckBazaarStocks;
+import me.alex.workflow.checks.constants.CheckFairySouls;
 import me.alex.workflow.checks.constants.CheckParents;
 import me.alex.workflow.checks.constants.CheckPetNums;
 import me.alex.workflow.checks.constants.CheckSacks;
@@ -43,6 +44,7 @@ public final class Main {
 		new CheckPetNums(),
 		new CheckAttributes(),
 		new CheckBazaarStocks(),
+		new CheckFairySouls(),
 		new CheckSacks(),
 		new CheckAbiphone(),
 	};
