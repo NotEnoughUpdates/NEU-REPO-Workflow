@@ -30,7 +30,7 @@ public class CheckItemRecipes implements ChildCheck<ParseItems.Item> {
 	public boolean checkItemExists(File file, String itemId) {
 		if (itemId.equals("SKYBLOCK_COIN")) return true;
 		boolean bl = Items.ITEMS.contains(itemId);
-		if (!bl) logFileIssue(file, "Item `%s` in recipe does not exist!".formatted(itemId));
+		if (!bl) logFileIssue(file, "Item in recipe does not exist!", "Item: %s".formatted(itemId));
 		return bl;
 	}
 
@@ -39,7 +39,7 @@ public class CheckItemRecipes implements ChildCheck<ParseItems.Item> {
 			Float.parseFloat(quantity);
 			return true;
 		} catch (NumberFormatException e) {
-			logFileIssue(file, "Quantity `%s` in recipe is not an integer or float!".formatted(quantity));
+			logFileIssue(file, "Quantity in recipe is not an integer or float!", "Quantity: %s".formatted(quantity));
 			return false;
 		}
 	}
@@ -47,15 +47,17 @@ public class CheckItemRecipes implements ChildCheck<ParseItems.Item> {
 	@Override
 	public boolean checkData(CheckData<ParseItems.Item> checkData) {
 		var data = checkData.data();
+		boolean hasIssues = false;
 		if (data.recipe().isPresent()) {
 			DataResult<LegacyRecipe> recipe = LegacyRecipe.CODEC.parse(data.recipe().get());
 			if (recipe.error().isPresent()) {
 				logFileIssue(checkData.file(), "Failed to parse legacy recipe", recipe.error().get().message());
-				return false;
+				hasIssues = true;
 			}
-			var inputError = recipe.getOrThrow().getInputs().stream().filter(s -> !s.isEmpty())
-				.map(s -> checkIngredient(checkData.file(), s)).filter(bl -> !bl).findAny();
-			if (inputError.isPresent()) return false;
+			boolean inputError = recipe.getOrThrow().getInputs().stream().filter(s -> !s.isEmpty())
+				.map(s -> checkIngredient(checkData.file(), s)).filter(bl -> !bl)
+				.reduce(Boolean::logicalOr).orElse(false);
+			hasIssues |= inputError;
 		}
 
 		if (data.recipes().isPresent()) {
@@ -65,27 +67,30 @@ public class CheckItemRecipes implements ChildCheck<ParseItems.Item> {
 				DataResult<? extends Recipe> result = Recipe.RECIPE_DISPATCH.parse(recipeDynamic);
 				if (result.error().isPresent()) {
 					logFileIssue(checkData.file(), "Failed to parse recipe", result.error().get().message());
-					return false;
+					hasIssues = true;
 				}
 				Recipe recipe = result.getOrThrow();
 				var inserted = knownRecipes.add(recipe.hashCode());
 				if (!inserted) {
 					logFileIssue(checkData.file(), "Duplicate recipe", recipe.toString());
-					return false;
+					hasIssues = true;
 				}
 
-				var inputError = recipe.getInputs().stream().filter(s -> !s.isEmpty())
-					.map(s -> checkIngredient(checkData.file(), s)).filter(bl -> !bl).findAny();
-				if (inputError.isPresent()) return false;
+				boolean inputError = recipe.getInputs().stream().filter(s -> !s.isEmpty())
+					.map(s -> checkIngredient(checkData.file(), s)).filter(bl -> !bl)
+					.reduce(Boolean::logicalOr).orElse(false);
+				hasIssues |= inputError;
 
-				var outputError = recipe.getOutputs().stream().map(s -> checkIngredient(checkData.file(), s))
-					.filter(bl -> !bl).findAny();
-				if (outputError.isPresent()) return false;
+				boolean outputError = recipe.getOutputs().stream().map(s -> checkIngredient(checkData.file(), s))
+					.filter(bl -> !bl).reduce(Boolean::logicalOr).orElse(false);
+				hasIssues |= outputError;
 
-				if (!recipe.check(str -> logFileIssue(checkData.file(), "Recipe Issue", str))) return false;
+				if (!recipe.check(str -> logFileIssue(checkData.file(), "Recipe Issue", str))) {
+					hasIssues = true;
+				}
 			}
 		}
 
-		return true;
+		return !hasIssues;
 	}
 }
