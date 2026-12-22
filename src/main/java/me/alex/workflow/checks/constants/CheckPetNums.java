@@ -5,9 +5,6 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import de.hysky.skyblocker.utils.CodecUtils;
-import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import me.alex.workflow.checks.AbstractCheck;
 import me.alex.workflow.checks.item.ParseItems;
@@ -19,6 +16,7 @@ import org.jspecify.annotations.Nullable;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -32,7 +30,7 @@ public class CheckPetNums implements AbstractCheck {
 	private static final Pattern LORE_PET_NUMBER = Pattern.compile("\\{([0-9A-Z_]+)}");
 
 	final String name = "Pet Numbers";
-	Object2ObjectMap<String, Object2ObjectMap<String, @Nullable RarityNums>> petNums = new Object2ObjectOpenHashMap<>();
+	Map<String, Map<String, @Nullable RarityNums>> petNums = Map.of();
 	Set<String> validPets = new ObjectOpenHashSet<>();
 
 	@Override
@@ -173,8 +171,8 @@ public class CheckPetNums implements AbstractCheck {
 		return isValid;
 	}
 
-	static final Codec<Object2ObjectMap<String, Object2ObjectMap<String, RarityNums>>> FILE_CODEC =
-		CodecUtils.object2ObjectMapCodec(Codec.STRING, CodecUtils.object2ObjectMapCodec(Codec.STRING, RarityNums.CODEC));
+	static final Codec<Map<String, Map<String, RarityNums>>> FILE_CODEC =
+		Codec.unboundedMap(Codec.STRING, Codec.unboundedMap(Codec.STRING, RarityNums.CODEC));
 
 	record RarityNums(LevelNums ONE, LevelNums ONE_HUNDRED, Optional<String> statsLevellingCurve) {
 		public static final Codec<RarityNums> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -184,10 +182,10 @@ public class CheckPetNums implements AbstractCheck {
 		).apply(instance, RarityNums::new));
 	}
 
-	record LevelNums(List<Double> otherNums, Object2ObjectMap<String, Double> statNums) {
+	record LevelNums(List<Double> otherNums, Map<String, Double> statNums) {
 		public static final Codec<LevelNums> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Codec.DOUBLE.listOf().fieldOf("otherNums").forGetter(LevelNums::otherNums),
-			CodecUtils.object2ObjectMapCodec(Codec.STRING, Codec.DOUBLE).fieldOf("statNums").forGetter(LevelNums::statNums)
+			Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).fieldOf("statNums").forGetter(LevelNums::statNums)
 		).apply(instance, LevelNums::new));
 	}
 

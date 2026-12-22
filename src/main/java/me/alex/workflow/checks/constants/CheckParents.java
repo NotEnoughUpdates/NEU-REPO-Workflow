@@ -1,8 +1,6 @@
 package me.alex.workflow.checks.constants;
 
 import com.mojang.serialization.Codec;
-import de.hysky.skyblocker.utils.CodecUtils;
-import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import me.alex.workflow.checks.AbstractCheck;
 import me.alex.workflow.utils.FileUtils;
@@ -10,6 +8,7 @@ import me.alex.workflow.utils.Items;
 
 import java.io.File;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -28,7 +27,7 @@ public class CheckParents implements AbstractCheck {
 
 	@Override
 	public boolean checkFile(File file) {
-		Object2ObjectMap<String, List<String>> parents;
+		Map<String, List<String>> parents;
 		try {
 			parents = FileUtils.readJsonFile(file, CODEC);
 		} catch (Exception ex) {
@@ -71,5 +70,5 @@ public class CheckParents implements AbstractCheck {
 		return isValid;
 	}
 
-	public static final Codec<Object2ObjectMap<String, List<String>>> CODEC = CodecUtils.object2ObjectMapCodec(Codec.STRING, Codec.STRING.listOf());
+	public static final Codec<Map<String, List<String>>> CODEC = Codec.unboundedMap(Codec.STRING, Codec.STRING.listOf());
 }

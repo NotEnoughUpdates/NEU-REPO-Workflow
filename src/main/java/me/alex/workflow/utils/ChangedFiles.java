@@ -5,10 +5,14 @@ import org.jspecify.annotations.Nullable;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Stream;
+import java.util.Set;
 
 import static me.alex.workflow.Main.LOGGER;
 import static me.alex.workflow.Main.REPO_BASE_PATH;
@@ -16,9 +20,9 @@ import static me.alex.workflow.Main.REPO_BASE_PATH;
 public final class ChangedFiles {
 	private static List<File> getAllFiles() {
 		try {
-			try (Stream<Path> files = Files.walk(Main.REPO_BASE_PATH)) {
-				return files.map(Path::toFile).filter(File::isFile).toList();
-			}
+			ArrayList<File> files = new ArrayList<>(20_000);
+			Files.walkFileTree(Main.REPO_BASE_PATH, Set.of(), 3, new SelectiveFileVisitor(files));
+			return files;
 		} catch (IOException ex) {
 			LOGGER.error("Failed to get changed files!", ex);
 		}
@@ -42,5 +46,29 @@ public final class ChangedFiles {
 		}
 		LOGGER.info("Checking all repo files...");
 		return getAllFiles();
+	}
+
+	private static class SelectiveFileVisitor extends SimpleFileVisitor<Path> {
+		ArrayList<File> files;
+
+		static final Set<String> IGNORED_DIRECTORIES = Set.of(".git");
+
+		public SelectiveFileVisitor(ArrayList<File> files) {
+			this.files = files;
+		}
+
+		@Override
+		public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
+			String directoryName = dir.getFileName().toString();
+			if (IGNORED_DIRECTORIES.contains(directoryName))
+				return FileVisitResult.SKIP_SUBTREE;
+			return FileVisitResult.CONTINUE;
+		}
+
+		@Override
+		public FileVisitResult visitFile(Path path, BasicFileAttributes attrs) {
+			files.add(path.toFile());
+			return FileVisitResult.CONTINUE;
+		}
 	}
 }

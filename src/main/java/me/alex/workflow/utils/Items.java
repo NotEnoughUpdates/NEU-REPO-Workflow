@@ -21,13 +21,13 @@ import static me.alex.workflow.Main.LOGGER;
 import static me.alex.workflow.Main.REPO_BASE_PATH;
 
 public final class Items {
-	public static final Object2ObjectMap<String, @Nullable Path> SNBT = Object2ObjectMaps.synchronize(new Object2ObjectOpenHashMap<>());
+	public static final Object2ObjectMap<String, @Nullable Path> SNBT = Object2ObjectMaps.synchronize(new Object2ObjectOpenHashMap<>(10_000));
 	public static final ObjectSet<String> ITEMS = ObjectSets.synchronize(new ObjectOpenHashSet<>());
 
-	public static final Object2ObjectMap<String, @Nullable List<String>> NAME_TO_ITEMS = Object2ObjectMaps.synchronize(new Object2ObjectOpenHashMap<>());
+	public static final Object2ObjectMap<String, @Nullable List<String>> NAME_TO_ITEMS = Object2ObjectMaps.synchronize(new Object2ObjectOpenHashMap<>(10_000));
 
 	public static void init() {
-		try (Stream<Path> files = Files.walk(REPO_BASE_PATH.resolve("items"))) {
+		try (Stream<Path> files = Files.walk(REPO_BASE_PATH.resolve("items"), 1)) {
 			files.forEach(path -> {
 				String itemName = path.getFileName().toString().replace(".json", "");
 				ITEMS.add(itemName);
@@ -49,7 +49,7 @@ public final class Items {
 	}
 
 	public static void initNameMap() {
-		try (Stream<Path> files = Files.walk(REPO_BASE_PATH.resolve("items"))) {
+		try (Stream<Path> files = Files.walk(REPO_BASE_PATH.resolve("items"), 1)) {
 			files.forEach(path -> {
 				String itemName = path.getFileName().toString().replace(".json", "");
 				ITEMS.add(itemName);
