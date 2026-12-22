@@ -5,7 +5,8 @@ import me.alex.workflow.checks.snbt.CheckDataVersion;
 import me.alex.workflow.checks.snbt.CheckEnchantLevel;
 import me.alex.workflow.checks.snbt.CheckEnrichment;
 import me.alex.workflow.checks.snbt.CheckItemExists;
-import me.alex.workflow.checks.snbt.CheckProhibitedSnbt;
+import me.alex.workflow.checks.snbt.CheckProhibitedComponents;
+import me.alex.workflow.checks.snbt.CheckProhibitedData;
 import me.alex.workflow.checks.snbt.CheckSnbtId;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
@@ -27,10 +28,11 @@ public final class ParseSNBT implements ParentCheck<ParseSNBT.Item> {
 		new CheckEnchantLevel(),
 		new CheckDataVersion(),
 		new CheckEnrichment(),
-		new CheckProhibitedSnbt(),
+		new CheckProhibitedData(),
 		new CheckItemExists(),
 		new CheckSnbtId(),
-		new CheckColor()
+		new CheckColor(),
+		new CheckProhibitedComponents()
 	);
 
 	@Override

@@ -8,8 +8,8 @@ import net.minecraft.nbt.CompoundTag;
 
 import java.util.Set;
 
-public class CheckProhibitedSnbt implements ChildCheck<ParseSNBT.Item> {
-	final String name = "Prohibited SNBT";
+public class CheckProhibitedData implements ChildCheck<ParseSNBT.Item> {
+	final String name = "Prohibited Custom Data";
 
 	@Override
 	public String getName() {
