@@ -52,12 +52,29 @@ public final class CheckItems {
 			if (requirement.isIgnoredItem(data.apiItem)) return;
 			boolean bl = requirement.containsExpectedLines(data.neuItem.lore());
 			if (!bl) {
-				CheckSummary.addFileIssue(data.file, "Requirements",
-					"%s Requirement Not Found".formatted(requirement.getType()),
+				CheckSummary.addFileIssue(data.file, "Requirements", "Requirement not found",
+					"Requirement: %s".formatted(requirement.getType()),
 					"Expected Line: %s".formatted(requirement.getExpectedLine())
 				);
 			}
 		});
+	}
+
+	static void checkItemModel(Data data) {
+		String apiItemModel;
+		if (data.apiItem.itemModel().isPresent()) {
+			apiItemModel = data.apiItem.itemModel().get();
+		} else {
+			if (data.apiItem.skin().isEmpty()) return;
+			apiItemModel = "minecraft:player_head";
+		}
+		String neuItemModel = data.neuItem.nbtTag().getStringOr("ItemModel", "");
+		if (neuItemModel.isEmpty()) return;
+		if (neuItemModel.equals(apiItemModel)) return;
+		CheckSummary.addFileIssue(data.file, "Item Model", "Item Model Does Not Match",
+			"Expected Item Model: %s".formatted(apiItemModel),
+			"Item Model: %s".formatted(neuItemModel)
+		);
 	}
 
 	static void checkItem(Item apiItem) {
@@ -76,6 +93,7 @@ public final class CheckItems {
 		Data data = new Data(apiItem, item, itemPath.toFile());
 		checkName(data);
 		checkRequirements(data);
+		checkItemModel(data);
 	}
 
 	static void checkItems(ItemsResponse response) {
